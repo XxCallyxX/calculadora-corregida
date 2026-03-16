@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora Corregida</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+
+body{
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg,#1e3a8a,#111827);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.calculadora{
+
+background:white;
+padding:35px;
+border-radius:18px;
+box-shadow:0 20px 40px rgba(0,0,0,0.5);
+width:360px;
+position:relative;
+animation: aparecer 0.6s ease;
+
+}
+
+@keyframes aparecer{
+from{
+transform:scale(0.9);
+opacity:0;
+}
+to{
+transform:scale(1);
+opacity:1;
+}
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+color:#111827;
+}
+
+input,select{
+
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+border:1px solid #d1d5db;
+font-size:14px;
+transition:0.2s;
+
+}
+
+input:focus,select:focus{
+border-color:#2563eb;
+outline:none;
+}
+
+button{
+
+width:100%;
+padding:12px;
+margin-top:15px;
+background:linear-gradient(90deg,#2563eb,#1d4ed8);
+color:white;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+transition:0.2s;
+
+}
+
+button:hover{
+transform:scale(1.03);
+}
+
+.limpiar{
+
+background:#6b7280;
+margin-top:8px;
+
+}
+
+.resultado{
+
+margin-top:20px;
+padding:15px;
+background:#f3f4f6;
+border-radius:10px;
+font-weight:bold;
+text-align:center;
+font-size:18px;
+
+}
+
+.historial{
+
+margin-top:20px;
+max-height:120px;
+overflow:auto;
+background:#f9fafb;
+border-radius:8px;
+padding:10px;
+font-size:13px;
+
+}
+
+.historial div{
+padding:4px 0;
+border-bottom:1px solid #eee;
+}
+
+.watermark{
+
+position:absolute;
+bottom:8px;
+right:10px;
+font-size:11px;
+opacity:0.35;
+font-weight:bold;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+function App(){
+
+const [num1,setNum1] = React.useState("")
+const [num2,setNum2] = React.useState("")
+const [operacion,setOperacion] = React.useState("suma")
+const [resultado,setResultado] = React.useState("")
+const [historial,setHistorial] = React.useState([])
+
+function calcular(){
+
+if(num1 === "" || num2 === ""){
+setResultado("Error: ambos campos deben tener valores")
+return
+}
+
+if(operacion === "concatenar"){
+const res = num1 + num2
+setResultado(res)
+setHistorial([`${num1} concat ${num2} = ${res}`,...historial])
+return
+}
+
+const n1 = parseFloat(num1)
+const n2 = parseFloat(num2)
+
+if(isNaN(n1) || isNaN(n2)){
+setResultado("Error: los valores deben ser numéricos")
+return
+}
+
+if(operacion === "division" && n2 === 0){
+setResultado("Error: no se puede dividir entre cero")
+return
+}
+
+let res
+let simbolo
+
+switch(operacion){
+
+case "suma":
+res = n1 + n2
+simbolo = "+"
+break
+
+case "resta":
+res = n1 - n2
+simbolo = "-"
+break
+
+case "multiplicacion":
+res = n1 * n2
+simbolo = "×"
+break
+
+case "division":
+res = n1 / n2
+simbolo = "÷"
+break
+
+}
+
+setResultado(res)
+
+setHistorial([
+`${n1} ${simbolo} ${n2} = ${res}`,
+...historial
+])
+
+}
+
+function limpiar(){
+
+setNum1("")
+setNum2("")
+setResultado("")
+
+}
+
+return(
+
+<div className="calculadora">
+
+<h2>Calculadora Corregida</h2>
+
+<input
+type="text"
+placeholder="Primer número"
+value={num1}
+onChange={(e)=>setNum1(e.target.value)}
+/>
+
+<input
+type="text"
+placeholder="Segundo número"
+value={num2}
+onChange={(e)=>setNum2(e.target.value)}
+/>
+
+<select
+value={operacion}
+onChange={(e)=>setOperacion(e.target.value)}
+>
+
+<option value="suma">Suma</option>
+<option value="resta">Resta</option>
+<option value="multiplicacion">Multiplicación</option>
+<option value="division">División</option>
+<option value="concatenar">Concatenar</option>
+
+</select>
+
+<button onClick={calcular}>
+Calcular
+</button>
+
+<button className="limpiar" onClick={limpiar}>
+Limpiar
+</button>
+
+<div className="resultado">
+Resultado: {resultado}
+</div>
+
+<div className="historial">
+
+<b>Historial</b>
+
+{historial.map((item,index)=>(
+<div key={index}>{item}</div>
+))}
+
+</div>
+
+<div className="watermark">
+Carlos Obregón
+</div>
+
+</div>
+
+)
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>)
+
+</script>
+
+</body>
+</html>
